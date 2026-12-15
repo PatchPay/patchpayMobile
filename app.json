@@ -2,7 +2,7 @@
   "expo": {
     "name": "patch",
     "slug": "patch",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "patch",
@@ -13,6 +13,7 @@
       "bundleIdentifier": "."
     },
     "android": {
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
