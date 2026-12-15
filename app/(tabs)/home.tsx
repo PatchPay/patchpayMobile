@@ -23,6 +23,7 @@ import {
 
 import BalanceCard from "../(components)/BalanceCard";
 import MoveMoneySheet from "../(components)/Movemoneysheet";
+import MyQRSheet from "../(components)/MyQRSheet";
 import NotificationBell from "../(components)/notification/notificationbell";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
@@ -339,6 +340,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [pinModalVisible, setPinModalVisible] = useState(false);
   const [transferVisible, setTransferVisible] = useState(false);
+  const [qrVisible, setQrVisible] = useState(false);
   const [moveFrom, setMoveFrom] = useState<"account" | "wallet">("account");
   const [fetchError, setFetchError] = useState(false);
 
@@ -444,6 +446,8 @@ export default function HomeScreen() {
 
   const surname: string =
     user?.surname ?? user?.lastName ?? user?.last_name ?? "";
+
+  const accountName = `${firstName} ${surname}`.trim();
 
   const greeting = getGreeting();
 
@@ -574,7 +578,7 @@ export default function HomeScreen() {
                   {loading ? "Welcome" : greeting}
                 </Text>
                 <Text style={styles.userName} numberOfLines={1}>
-                  {loading ? "Loading..." : `${firstName} ${surname}`.trim()}
+                  {loading ? "Loading..." : accountName}
                 </Text>
               </View>
             </View>
@@ -624,6 +628,52 @@ export default function HomeScreen() {
                 </Text>
               </TouchableOpacity>
             ))}
+          </View>
+        </View>
+
+        {/* ── Receive via QR ────────────────────────────────────── */}
+
+        <View style={styles.section}>
+          <View style={styles.qrCard}>
+            <View style={styles.qrIcon}>
+              <Feather name="maximize" size={22} color={C.blue} />
+            </View>
+
+            <View style={{ flex: 1 }}>
+              <Text style={styles.qrTitle}>Receive with QR</Text>
+              <Text style={styles.qrDesc}>
+                Share your QR code so people can pay you instantly.
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.qrButtons}>
+            <TouchableOpacity
+              style={[
+                styles.qrBtn,
+                styles.qrBtnPrimary,
+                (loading || accountNumber === "—") && styles.qrBtnDisabled,
+              ]}
+              activeOpacity={0.8}
+              disabled={loading || accountNumber === "—"}
+              onPress={() => setQrVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Show my QR code"
+            >
+              <Feather name="grid" size={16} color={C.white} />
+              <Text style={styles.qrBtnPrimaryText}>My QR code</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.qrBtn, styles.qrBtnSecondary]}
+              activeOpacity={0.8}
+              onPress={() => router.push("/(components)/scanqr")}
+              accessibilityRole="button"
+              accessibilityLabel="Scan a QR code to pay"
+            >
+              <Feather name="camera" size={16} color={C.blue} />
+              <Text style={styles.qrBtnSecondaryText}>Scan to pay</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -952,6 +1002,16 @@ export default function HomeScreen() {
         onSetPin={() => router.push("/(components)/settransactionpin")}
       />
 
+      {/* ── My QR code sheet ────────────────────────────────────── */}
+
+      <MyQRSheet
+        visible={qrVisible}
+        onClose={() => setQrVisible(false)}
+        accountNumber={accountNumber}
+        accountName={accountName}
+        currency={currency}
+      />
+
       {/* ── Transaction PIN prompt ──────────────────────────────── */}
 
       {pinModalVisible && (
@@ -1126,6 +1186,70 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 8,
     lineHeight: 14,
+  },
+
+  // QR
+  qrCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    backgroundColor: C.surface,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  qrIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    backgroundColor: C.blueSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  qrTitle: {
+    color: C.ink,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  qrDesc: {
+    color: C.muted,
+    fontSize: 11.5,
+    marginTop: 4,
+    lineHeight: 17,
+  },
+  qrButtons: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+  },
+  qrBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
+  },
+  qrBtnPrimary: {
+    backgroundColor: C.blue,
+  },
+  qrBtnDisabled: {
+    opacity: 0.5,
+  },
+  qrBtnPrimaryText: {
+    color: C.white,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  qrBtnSecondary: {
+    backgroundColor: C.blueSoft,
+  },
+  qrBtnSecondaryText: {
+    color: C.blue,
+    fontSize: 13,
+    fontWeight: "700",
   },
 
   // Statistics
